@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curriculum Vitae - Amirhossein Armanfar</title>
+<meta name="description" content="Full curriculum vitae: security operations, detection engineering, purple team, CERT coordination, incident response, and security engineering research.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <span class="sig">Amirhossein Armanfar</span>
+    <a href="index.html">Resume</a>
+    <a href="cv.html" class="here">Full CV</a>
+    <a href="projects.html">Work</a>
+    <a href="https://github.com/IAMA77">GitHub</a>
+  </div>
+</nav>
+
+<header class="mast">
+  <div class="wrap">
+    <h1>Curriculum Vitae</h1>
+    <p class="role">Amirhossein Armanfar <b>&middot;</b> Cybersecurity Engineer and Software Developer <b>&middot;</b> SOC Team Lead (L3)</p>
+    <div class="meta">
+      <span>Tehran, Iran</span>
+      <a href="mailto:armanarmanof98@gmail.com">armanarmanof98@gmail.com</a>
+      <a href="https://github.com/IAMA77">github.com/IAMA77</a>
+      <a href="index.html">One-page resume</a>
+      <a href="projects.html">Project write-ups</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section>
+  <h2>Profile</h2>
+
+  <p class="lead">I lead a security operations centre and I build the software it runs on. Those
+  two halves are not separate jobs to me. The reason I write tools is that I have sat through the
+  shift where the alert was technically correct and completely useless, and the only durable fix
+  for that is code.</p>
+
+  <p>My route in was through offensive work. I started as a developer doing vulnerability research
+  and exploit development in lab environments, which is an unglamorous way of saying I spent a long
+  time in a debugger learning exactly how a program dies. That is still the most useful thing I
+  know. When an alert says "possible buffer overflow attempt", I know what the memory looks like on
+  the other side of it, what the exploit author had to get right, and therefore what else should
+  have shown up in the telemetry if the attempt was real.</p>
+
+  <p>From there I moved into the blue side and worked up through it in order: L1 triage, L2
+  investigation, L3 and now team lead. I have done every tier of the escalation path I now manage,
+  which means when I ask an analyst why they closed a ticket I already know which of the plausible
+  reasons it was. Today the role has three faces. I am the coder: the SIEM content, the automation,
+  the internal tooling, the asset-management platform we are standing up. I am the SOC lead:
+  escalations, investigation quality, mentoring, shift structure. And I am the CERT-facing side:
+  turning advisories into hunts, running the log management that makes those hunts answerable, and
+  coordinating incident handling outward when something crosses our boundary.</p>
+
+  <p>The purple-team program is the piece I care most about right now, because it is the only
+  honest way to answer the question everyone asks and almost nobody measures: <b>do our detections
+  actually work?</b> Not "is the rule enabled", not "does the vendor claim coverage". Did the attack
+  happen, and did we see it. Most of my engineering work over the past two years has been building
+  the machinery to answer that with evidence rather than confidence.</p>
+
+  <p>My degrees are in physics, both from Shahid Beheshti University, the master's in elementary
+  particles and quantum field theory. I do not pretend that particle physics is directly applicable
+  to a SOC. What transferred was the discipline underneath it: you state your measurement, you state
+  your error bars, you state the sample, and a result you cannot reproduce is not a result. That
+  habit shows up in everything on this CV. It is also why the physics is not purely decorative. One
+  of my projects replaces a language model in a published symbolic-regression method with
+  dimensional analysis and an effective-field-theory operator basis, which is straightforwardly the
+  physics doing the work.</p>
+</section>
+
+<section>
+  <h2>Professional experience</h2>
+
+  <div class="job">
+    <div class="job-head">
+      <h3>SOC Team Lead / SOC Analyst L3</h3>
+      <span class="when">Apr 2026 &ndash; Present</span>
+    </div>
+    <p class="where">PKI &middot; Tehran, Iran</p>
+
+    <h4>Leading the team</h4>
+    <ul>
+      <li>Lead the SOC across two shifts, owning escalation management and the quality of what
+      leaves the team. Investigations get reviewed, not rubber-stamped, and the review is where most
+      of the mentoring actually happens.</li>
+      <li>Mentor the L1 and L2 analysts directly. My preference is to write the runbook rather than
+      answer the same question twice, and to have the analyst walk me through their reasoning rather
+      than their conclusion.</li>
+      <li>Set and refine the shift structure, handover discipline and documentation standards, since
+      most duplicated effort in a SOC is created at the seam between two shifts.</li>
+    </ul>
+
+    <h4>L3 investigation and incident response</h4>
+    <ul>
+      <li>Run advanced investigation on critical incidents: the ones where the alert is ambiguous,
+      the evidence is partial, and the answer decides whether a production system gets taken
+      offline.</li>
+      <li>Coordinate containment, eradication and recovery with the infrastructure and application
+      teams, which in practice means translating between "the SIEM says this" and "here is what we
+      need you to change, and here is the risk of doing nothing".</li>
+      <li>Perform host-level forensics where the telemetry runs out, including full memory-image
+      analysis when process and network evidence is needed after the fact.</li>
+    </ul>
+
+    <h4>CERT coordination and threat hunting</h4>
+    <ul>
+      <li>Convert incoming threat intelligence and CERT advisories into concrete hunt hypotheses
+      against our own data, then convert whatever the hunt finds into permanent detection content.
+      An advisory that produces neither a hunt nor a rule has not been actioned, it has been
+      read.</li>
+      <li>Own the log-management work that makes hunting possible at all: onboarding new sources,
+      fixing field extraction and normalization, and aligning everything to the SIEM data models so
+      that a hunt written against one source is not silently blind on another. Detection coverage
+      expanded by roughly 60 percent through this work.</li>
+      <li>Handle the evidence and reporting side of incidents that cross our organizational
+      boundary, where the write-up has to stand up to someone who was not in the room.</li>
+    </ul>
+
+    <h4>Purple team</h4>
+    <ul>
+      <li>Designing and standing up the organization's purple-team program: adversary-emulation
+      scenarios, detection-gap analysis, and joint blue and red exercises scored on detection rather
+      than on compromise.</li>
+      <li>Built the tooling that closes the loop. An authorized scanner fires a catalogued set of
+      attacks, every payload is recorded, and the security device's own telemetry is then read back
+      and correlated attack by attack. The output is a graded coverage report: what was blocked,
+      what was detected but allowed, what was merely logged, and what left no trace at all.</li>
+      <li>Measure WAF and IDS coverage the same way, against the traffic that genuinely hit the
+      device rather than against a feature list.</li>
+    </ul>
+
+    <h4>Engineering</h4>
+    <ul>
+      <li>Leading development of an internal asset-management application mapping assets, owners and
+      exposure, so incident scoping becomes a query rather than a series of phone calls.</li>
+      <li>Author and maintain the SIEM detection content: correlation rules, data-model alignment,
+      ATT&amp;CK annotation hygiene, and the coverage measurement that shows where the content is
+      thin.</li>
+      <li>Build the automation around response, including the pipeline that takes a fired alert
+      through a decision process and out to the perimeter firewalls, with a human approval step that
+      cannot be skipped.</li>
+    </ul>
+  </div>
+
+  <div class="job">
+    <div class="job-head">
+      <h3>SOC Analyst L2</h3>
+      <span class="when">Jul 2025 &ndash; Apr 2026</span>
+    </div>
+    <p class="where">PKI &middot; Tehran, Iran</p>
+    <ul>
+      <li>Owned the complex end of the alert queue from the SIEM and endpoint tooling: the alerts
+      that L1 could not close, which are the ones where the answer is not in a single log source.</li>
+      <li>Correlated across firewall, RADIUS authentication, EDR, proxy and DNS telemetry to
+      confirm or eliminate a threat and reconstruct the full timeline of what happened, in what
+      order, and from where.</li>
+      <li>Carried incident response end to end for roughly 240 incidents a month: threat validation,
+      evidence collection and documentation, and containment recommendations that the infrastructure
+      team could act on directly.</li>
+      <li>Tuned detection logic and filtering across the rule set, cutting false positives by around
+      80 percent. This is the work that changes a SOC most: an L1 queue full of noise trains
+      analysts to close tickets quickly, which is the opposite of what you want.</li>
+      <li>Worked alongside the L1 analysts and adjacent security teams to raise triage quality,
+      reducing mean time to respond by roughly 30 percent.</li>
+      <li>Started the tooling habit here, automating the repetitive parts of investigation instead
+      of absorbing them.</li>
+    </ul>
+  </div>
+
+  <div class="job">
+    <div class="job-head">
+      <h3>SOC Analyst L1</h3>
+      <span class="when">Dec 2024 &ndash; Jul 2025</span>
+    </div>
+    <p class="where">PKI &middot; Tehran, Iran</p>
+    <ul>
+      <li>Monitored and triaged around 600 alerts per day in Splunk and ELK, performing initial
+      validation, classification and prioritization.</li>
+      <li>Gathered supporting evidence from logs, endpoint data and network telemetry so that
+      escalations to L2 were complete on first submission.</li>
+      <li>Followed the standard operating procedures for incident handling and ticket documentation,
+      and helped rewrite the sections that did not survive contact with a real shift.</li>
+      <li>Maintained shift-handover quality and alert hygiene, cutting the duplicated effort that
+      accumulates when two shifts investigate the same thing independently.</li>
+      <li>This is where the tooling instinct came from. Doing 600 alerts a day teaches you very
+      quickly which parts of the job a machine should be doing.</li>
+    </ul>
+  </div>
+
+  <div class="job">
+    <div class="job-head">
+      <h3>Software Developer / Security Researcher</h3>
+      <span class="when">Prior to Dec 2024</span>
+    </div>
+    <p class="where">FPTA &middot; Tehran and remote</p>
+    <ul>
+      <li>Developed applications, internal tools and automation in Python and C/C++, covering
+      authentication, dashboards, REST APIs and third-party integrations.</li>
+      <li>Performed vulnerability research and exploit development in controlled lab environments,
+      building the low-level foundation in memory corruption, calling conventions, stack and heap
+      behaviour, and operating-system internals that the rest of my work rests on.</li>
+      <li>Wrote and maintained production code through the full lifecycle, including the testing and
+      debugging that most people treat as someone else's problem.</li>
+      <li>The transition to defence was deliberate. Understanding how an exploit is constructed is
+      the fastest route to knowing what its traces look like in a log.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Engineering and research portfolio</h2>
+
+  <p>Everything below was designed and built by me. Each entry links to a full write-up on the
+  <a href="projects.html">project page</a>, including the measurements, the limits, and in several
+  cases the mistakes I had to retract. I have grouped them by what they are for rather than by
+  technology.</p>
+
+  <h4>Detection engineering and SIEM</h4>
+  <ul>
+    <li><b>MITRE ATT&amp;CK coverage app for Splunk ES.</b> A self-contained Splunk app that
+    inventories every correlation search on the search head over REST, parses its ATT&amp;CK
+    annotations, and diffs them against the official technique list generated from MITRE's own STIX
+    data. Produces a technique-by-tactic coverage matrix, per-tactic compliance percentages, a gap
+    list with quick wins, and a rule-health panel. Built for a compliance audit.</li>
+
+    <li><b>Detection rule pack and tag hygiene.</b> Fourteen correlation rules written specifically
+    to close the gaps the coverage app exposed, plus a remediation list for existing rules carrying
+    ATT&amp;CK technique identifiers that do not exist in the framework, and one technique wrongly
+    applied to about eleven rules at once.</li>
+
+    <li><b>Containment MTTR measurement.</b> Splunk content that measures the real elapsed time
+    between an alert firing on an address and that address appearing in a block command on the
+    perimeter router. Documents two traps that each roughly double the reported figure if you get
+    them wrong, and extracts the clock skew as a field so you can alert on it.</li>
+
+    <li><b>Denial-of-service detection dashboard.</b> Multi-window Splunk dashboard and supporting
+    macros for spotting volumetric and application-layer patterns across several time horizons at
+    once.</li>
+
+    <li><b>Alert-to-firewall automation.</b> A rebuild of an existing script into a packaged
+    application: Splunk REST to fired correlation rules, to a decision pipeline, to a block on Cisco
+    IOS-XR, IOS, ASA, NX-OS or FortiOS. Desktop interface, standalone build requiring no Python on
+    the target, credentials protected by platform key storage rather than sitting in source. Twenty
+    three defects in the original were found and documented, three of them severe.</li>
+  </ul>
+
+  <h4>Purple team and offensive tooling</h4>
+  <ul>
+    <li><b>Web application security scanner.</b> A PowerShell scanning engine with a Next.js
+    dashboard, covering the standard injection and misconfiguration classes across roughly twenty
+    isolated modules. Notable not for the number of checks but for the precision work: measured
+    against a paired benchmark of vulnerable and safe twins at ten of ten recall and ten of ten
+    precision, and driven to zero injection false positives against a purpose-built reflective
+    honeypot.</li>
+
+    <li><b>Detection-validation loop.</b> The purple-team layer on top of the scanner. A shared
+    attack vocabulary keeps the attacking side and the grading side speaking the same language, an
+    attack ledger classifies every outbound payload, and a correlator reads the security device's
+    logs in any of five formats to decide, attack by attack, whether it was blocked, detected,
+    merely logged, or never seen. Produces a letter grade with per-class breakdown and a literal
+    sent-versus-logged payload comparison.</li>
+
+    <li><b>WAF coverage-gap analyzer.</b> A standalone analyzer that reads web application firewall
+    and network firewall logs and answers one question: given the traffic that actually reached this
+    device, what is it failing to recognize or failing to enforce. Standard library only, so it runs
+    anywhere, with exit codes meaningful enough to gate a pipeline.</li>
+  </ul>
+
+  <h4>Incident response, forensics and assessment</h4>
+  <ul>
+    <li><b>Memory forensics of a compromised-suspect server.</b> Full analysis of a nine-gigabyte
+    memory image from a Windows Server 2022 management host. Verdict: benign, with each suspicious
+    indicator traced to its real cause. The image was badly smeared, so the standard process, module
+    and network walks were unusable and I wrote custom pool-scan-based plugins instead. The report
+    stated plainly what could not be established from memory alone.</li>
+
+    <li><b>Disk and media security assessment toolkit.</b> A 103-control assessment across fourteen
+    worksheets against ISO/IEC 19790, ISO/IEC 24759 and NIST SP 800-88 Rev.1, built to work when the
+    target media is only reachable through a RAID controller and standard health queries return
+    nothing. Six independent runs against real hardware were used to cross-validate the tool
+    against itself, which is how its own defects were found. Deliverables in HTML, JSON, CSV and a
+    full right-to-left Persian report.</li>
+  </ul>
+
+  <h4>Analysis pipelines and applied machine learning</h4>
+  <ul>
+    <li><b>Firewall log analysis pipeline.</b> Any firewall or network log in, threat analysis out.
+    Fifteen formats detected by content, twelve vendors' policy configurations normalized into a
+    single model, a layered detection engine, kill-chain incident reconstruction, and SOC-ready
+    exports including ATT&amp;CK Navigator layers and STIX. Also generates tuned SIEM searches with
+    thresholds derived from the estate's own percentiles rather than from a guess.</li>
+
+    <li><b>Attack-path and remediation planner.</b> Turns firewall logs into a network topology,
+    traces the critical paths to the assets that matter, enumerates how each system could be
+    compromised over public vulnerability data, and trains a planner to answer which single change
+    reduces the most risk. Every reduction it reports is verified by simulation, not predicted by
+    the model.</li>
+
+    <li><b>Image-based attack planner.</b> A research prototype in which the current state of a
+    knowledge graph is rendered deterministically as an image, and a convolutional network chooses
+    the next step from the picture alone. Built on real CAPEC and CWE data.</li>
+
+    <li><b>Assembly-level vulnerability finder.</b> Takes an assembly file or a binary and reports
+    every weakness, localized to a line you can look at. Combines a neural oracle with a
+    hand-written x86-64 simulator that witnesses each finding with exact numbers, and an
+    evolutionary search that mutates the input rather than the program until it pins the precise
+    byte at which the program breaks.</li>
+
+    <li><b>Symbolic regression without a language model.</b> Replaces the LLM-scoring component of a
+    published Nature Scientific Reports method with dimensional analysis, an effective-field-theory
+    operator basis and a compact distilled scorer. Recovers all three of the paper's benchmark
+    equations exactly, and documents three defects in the paper's own released artefacts.</li>
+  </ul>
+
+  <h4>Platform and infrastructure</h4>
+  <ul>
+    <li><b>Self-hosted agentic chat platform.</b> A full source install of an open-source chat
+    platform on a machine where containers were impossible, because virtualization was disabled in
+    firmware and the account had no administrative rights. Database run from an extracted archive,
+    services pinned by hand, documented with a table of what was verified on install and what was
+    not.</li>
+    <li><b>Bilingual product catalogue.</b> English and Persian editions in HTML and PDF, with
+    correct right-to-left typesetting.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Technical inventory</h2>
+  <dl class="skills">
+    <div class="skillrow">
+      <dt>SIEM and detection</dt>
+      <dd>Splunk Enterprise Security, Splunk ES Content Update, correlation searches and notable
+      events, SPL, tstats and accelerated data models, CIM normalization, Splunk REST API, custom
+      Splunk app development with Simple XML dashboards, ELK Stack, MITRE ATT&amp;CK and ATT&amp;CK
+      Navigator, STIX 2.1, CEF.</dd>
+    </div>
+    <div class="skillrow">
+      <dt>Telemetry sources</dt>
+      <dd>Sysmon and Windows event channels, endpoint detection and response tooling, authentication
+      and identity-provider logs, DNS, proxy, firewall and web application firewall logs,
+      hypervisor logs, intrusion detection output, network flow data.</dd>
+    </div>
+    <div class="skillrow">
+      <dt>Network and security devices</dt>
+      <dd>F5 BIG-IP ASM, Advanced WAF and AFM, FortiGate and FortiOS, pfSense and OPNsense, Cisco
+      ASA, FTD, IOS, IOS-XR and NX-OS, Check Point, Palo Alto PAN-OS, Juniper SRX, MikroTik, AWS
+      security groups, Azure network security groups, VMware NSX and ESXi.</dd>
+    </div>
+    <div class="skillrow">
+      <dt>Languages</dt>
+      <dd>Python, C, C++, PowerShell, JavaScript, TypeScript, SQL, x86-64 assembly across several
+      dialects, SPL.</dd>
+    </div>
+    <div class="skillrow">
+      <dt>Libraries and frameworks</dt>
+      <dd>PyTorch, numpy, NetworkX, matplotlib, Pillow, Next.js and React, Prisma, Tkinter,
+      APScheduler, paramiko, PyInstaller.</dd>
+    </div>
+    <div class="skillrow">
+      <dt>Forensics and reverse engineering</dt>
+      <dd>Volatility 3 including custom plugin authoring, memory acquisition and triage, PE and ELF
+      format analysis, IDA, static and dynamic binary analysis, Windows debug API instrumentation,
+      x86-64 instruction semantics, calling conventions and ABI recovery.</dd>
+    </div>
+    <div class="skillrow">
+      <dt>Security testing</dt>
+      <dd>Web application testing across injection, traversal, server-side request forgery,
+      template injection, deserialization surface, CORS and header misconfiguration; payload
+      engineering; benchmark and honeypot construction for measuring precision; OWASP Juice Shop and
+      purpose-built targets.</dd>
+    </div>
+    <div class="skillrow">
+      <dt>Public data sources</dt>
+      <dd>NVD, CISA Known Exploited Vulnerabilities, EPSS, Exploit-DB, MITRE ATT&amp;CK STIX data,
+      CAPEC, CWE, PMLB.</dd>
+    </div>
+    <div class="skillrow">
+      <dt>Standards</dt>
+      <dd>MITRE ATT&amp;CK, ISO/IEC 19790, ISO/IEC 24759, NIST SP 800-88 Rev.1, CWE and CVE, CVSS,
+      OWASP.</dd>
+    </div>
+    <div class="skillrow">
+      <dt>Practice</dt>
+      <dd>Git, test-driven maintenance, documentation that is verified by tests, self-test harnesses
+      shipped inside the product, deterministic and reproducible pipelines, threat modelling,
+      technical writing in English and Persian.</dd>
+    </div>
+  </dl>
+</section>
+
+<section>
+  <h2>Education</h2>
+
+  <div class="job">
+    <div class="job-head">
+      <h3>M.Sc. Physics, Elementary Particles and Quantum Field Theory</h3>
+      <span class="when">2021 &ndash; 2023</span>
+    </div>
+    <p class="where">Shahid Beheshti University, Tehran, Iran</p>
+    <p>Quantum field theory, particle phenomenology, and the mathematical machinery around them:
+    symmetry and group theory, perturbative expansion, dimensional analysis, effective field theory.
+    The last two turned out to have a second life in my technical work, where they became the
+    backbone of a symbolic-regression engine that needs no language model.</p>
+  </div>
+
+  <div class="job">
+    <div class="job-head">
+      <h3>B.Sc. Physics</h3>
+      <span class="when">2016 &ndash; 2020</span>
+    </div>
+    <p class="where">Shahid Beheshti University, Tehran, Iran</p>
+    <p>Relevant coursework in programming and computer science alongside the physics core.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Research and writing</h2>
+  <ul>
+    <li><b>Research proposal, Shahid Beheshti University.</b> Prepared a full research proposal under
+    the university's accelerated research scheme, written in Persian with technical terminology kept
+    in Latin script, covering the physics-informed symbolic-regression work: problem statement,
+    method, twelve-month plan and budget.</li>
+    <li><b>Defect analysis of a published method.</b> While reimplementing a Nature Scientific
+    Reports paper on physics-informed symbolic regression, I identified three defects in its
+    released artefacts and pinned each one as a characterisation test so the finding is
+    reproducible rather than asserted. Detailed on the <a href="projects.html">project page</a>.</li>
+    <li><b>Technical documentation.</b> Every tool I build ships with its own manual, and in
+    several cases with a test that parses the documentation against the real command-line
+    interface, so the manual cannot silently go stale.</li>
+    <li><b>Bilingual reporting.</b> Assessment and incident reports delivered in both English and
+    full right-to-left Persian, including formal Word deliverables with signature blocks for
+    organizational sign-off.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>How I work</h2>
+
+  <p>Three things govern how I build, and they are the same three whether the deliverable is a
+  correlation rule or a neural network.</p>
+
+  <p><b>Measure, do not claim.</b> Every number I report comes with what it was measured on: the
+  sample size, whether it was held out, how the negative cases were chosen. When the sample is too
+  small to lean on, I say so. A tool that reports "no beaconing found" on a log with no timestamps
+  is worse than one that crashes, because a wrong answer is indistinguishable from a clean one.</p>
+
+  <p><b>Prove it generalizes.</b> A result measured on one estate is an anecdote. I test on inputs
+  the code has never seen, including deliberately awkward and degenerate ones, and when I fix
+  something I make sure the fix is about a measurable property rather than about the specific input
+  that exposed it. When my assembly analyzer failed to find a real CVE in a commercial binary, the
+  seven fixes that made it succeed contain no reference to that binary, that protocol or that
+  command.</p>
+
+  <p><b>State the limits, and own the mistakes.</b> Every deliverable I hand over ends with a
+  section on what is still not true, and it is there whether or not anyone asked. When a defect
+  turns out to be mine, I say so directly. On one project I had celebrated finding a real bug in a
+  negative control sample, and later proved it was my own tool's false positive; a test had even
+  been written asserting it, which had quietly promoted the bug to a requirement. I retracted it in
+  writing, in place, and left the explanation next to it. That correction is worth more than the
+  original claim was.</p>
+</section>
+
+<section>
+  <h2>Languages</h2>
+  <p>Persian, native. English, fluent, including technical writing and documentation. Deliverables
+  produced routinely in both.</p>
+</section>
+
+<section class="noprint">
+  <h2>Contact</h2>
+  <p>
+    <a class="cta" href="mailto:armanarmanof98@gmail.com">armanarmanof98@gmail.com</a>
+    <a class="cta" href="https://github.com/IAMA77">github.com/IAMA77</a>
+    <a class="cta" href="projects.html">Project write-ups</a>
+  </p>
+</section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Built as plain HTML and CSS. No analytics, no trackers, and no external requests of any kind.
+    Print this page to get a PDF copy.</p>
+  </div>
+</footer>
+
+</body>
+</html>

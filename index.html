@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amirhossein Armanfar</title>
+<meta name="description" content="Cybersecurity engineer and software developer. SOC team lead, detection engineering, purple team, and security tooling.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <span class="sig">Amirhossein Armanfar</span>
+    <a href="index.html" class="here">Resume</a>
+    <a href="cv.html">Full CV</a>
+    <a href="projects.html">Work</a>
+    <a href="https://github.com/IAMA77">GitHub</a>
+  </div>
+</nav>
+
+<header class="mast">
+  <div class="wrap">
+    <h1>Amirhossein Armanfar</h1>
+    <p class="role">Cybersecurity Engineer and Software Developer <b>&middot;</b> SOC Team Lead (L3) <b>&middot;</b> Purple Team</p>
+    <div class="meta">
+      <span>Tehran, Iran</span>
+      <a href="mailto:armanarmanof98@gmail.com">armanarmanof98@gmail.com</a>
+      <a href="https://github.com/IAMA77">github.com/IAMA77</a>
+      <a href="cv.html">Full CV</a>
+      <a href="projects.html">Project write-ups</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section>
+  <h2>Summary</h2>
+  <p class="lead">I run a SOC team and I write the tools it uses. Most of my week splits between
+  working out what the alerts actually mean and building the thing that would have caught it
+  earlier. I came into security through exploit development, moved through L1 and L2 triage into
+  L3 investigation, and now lead the team while standing up our purple-team capability: emulate
+  the attack, measure whether we saw it, fix what we did not.</p>
+
+  <p class="lead">My background is physics rather than computer science. A master's in elementary
+  particles and quantum field theory left me with one habit that has mattered more than anything
+  else on this page: <b>a number is worthless until you say what you measured it on</b>. That is
+  why my detection work ships with its coverage gaps written down, and why every scanner I build
+  gets pointed at a target with no vulnerabilities in it, to find out what it invents.</p>
+</section>
+
+<section>
+  <h2>What I do</h2>
+  <dl class="skills">
+    <div class="skillrow">
+      <dt>Security operations</dt>
+      <dd>SIEM engineering on Splunk Enterprise Security and ELK, correlation-rule authoring and
+      tuning, alert triage and escalation, incident response, threat hunting, log-source onboarding
+      and normalization, CIM data-model alignment, MITRE ATT&amp;CK coverage measurement,
+      false-positive reduction.</dd>
+    </div>
+    <div class="skillrow">
+      <dt>Purple team</dt>
+      <dd>Adversary emulation mapped to real detections, WAF and IDS coverage grading,
+      attack-to-telemetry correlation, detection-gap analysis, joint blue and red exercises,
+      authorized web application security testing.</dd>
+    </div>
+    <div class="skillrow">
+      <dt>Response and forensics</dt>
+      <dd>Memory forensics with Volatility 3 including custom plugin authoring, endpoint and network
+      evidence correlation, attack-timeline reconstruction, containment coordination, disk and media
+      security assessment against ISO/IEC 19790 and NIST SP 800-88.</dd>
+    </div>
+    <div class="skillrow">
+      <dt>Software</dt>
+      <dd>Python, C and C++, PowerShell, JavaScript and TypeScript. REST API design and integration,
+      Next.js front ends, Tkinter desktop tooling, PyInstaller packaging, PyTorch, NetworkX, numpy.
+      Test suites that fail when the documentation goes stale.</dd>
+    </div>
+    <div class="skillrow">
+      <dt>Low level and offensive</dt>
+      <dd>x86-64 assembly, memory-corruption classes, PE and ELF internals, static and dynamic binary
+      analysis, exploit development in lab conditions, and writing an instruction-level simulator
+      when an emulator will not do the job.</dd>
+    </div>
+    <div class="skillrow">
+      <dt>Infrastructure</dt>
+      <dd>Windows and Linux, TCP/IP, F5 BIG-IP (ASM and AFM), FortiGate and FortiOS, pfSense and
+      OPNsense, Cisco ASA, IOS, IOS-XR and NX-OS, Check Point, Palo Alto, Juniper SRX, MikroTik,
+      VMware NSX and ESXi, Sysmon, Wireshark, Nmap, Git, Docker.</dd>
+    </div>
+    <div class="skillrow">
+      <dt>How I work</dt>
+      <dd>Mentoring L1 and L2 analysts, writing the runbook instead of repeating the answer,
+      measuring before claiming, and stating in writing what a tool still cannot do.</dd>
+    </div>
+  </dl>
+</section>
+
+<section>
+  <h2>Experience</h2>
+
+  <div class="job">
+    <div class="job-head">
+      <h3>SOC Team Lead / SOC Analyst L3</h3>
+      <span class="when">Apr 2026 &ndash; Present</span>
+    </div>
+    <p class="where">PKI &middot; Tehran, Iran</p>
+    <ul>
+      <li>Lead the SOC across two shifts: escalation management, quality control on investigations,
+      and hands-on mentoring of the L1 and L2 analysts.</li>
+      <li>Run L3 investigation on critical incidents, then coordinate containment, eradication and
+      recovery with the infrastructure and application teams.</li>
+      <li>Turn threat intelligence into hunt hypotheses, and hunt results into new detection content
+      rather than into a report nobody reads twice.</li>
+      <li>Drive log management: onboarding new sources, fixing parsing and normalization, aligning
+      fields to the SIEM data models. Detection coverage expanded by roughly 60 percent as a
+      result.</li>
+      <li>Designing the purple-team program: emulation scenarios, detection-gap analysis, and joint
+      exercises where the pass mark is a detection that fired, not an attack that landed.</li>
+      <li>Leading development of an internal asset-management application that maps assets, owners
+      and exposure, so that scoping an incident stops being an email thread.</li>
+    </ul>
+  </div>
+
+  <div class="job">
+    <div class="job-head">
+      <h3>SOC Analyst L2</h3>
+      <span class="when">Jul 2025 &ndash; Apr 2026</span>
+    </div>
+    <p class="where">PKI &middot; Tehran, Iran</p>
+    <ul>
+      <li>Investigated and escalated the complex end of the alert queue from SIEM and EDR, doing the
+      deep-dive analysis the L1 tier could not close.</li>
+      <li>Correlated firewall, RADIUS authentication, EDR, proxy and DNS sources to confirm or kill a
+      threat and rebuild the attack timeline.</li>
+      <li>Supported incident response end to end for around 240 incidents a month: validation,
+      evidence documentation, and containment recommendations.</li>
+      <li>Tuned detection logic and filtering, cutting false positives by about 80 percent and giving
+      the L1 queue alerts worth reading.</li>
+      <li>Worked with the L1 analysts and neighbouring teams to raise triage quality, cutting mean
+      time to respond by roughly 30 percent.</li>
+    </ul>
+  </div>
+
+  <div class="job">
+    <div class="job-head">
+      <h3>SOC Analyst L1</h3>
+      <span class="when">Dec 2024 &ndash; Jul 2025</span>
+    </div>
+    <p class="where">PKI &middot; Tehran, Iran</p>
+    <ul>
+      <li>Monitored and triaged roughly 600 alerts a day in Splunk and ELK: validation,
+      classification, prioritization.</li>
+      <li>Collected evidence from logs, endpoints and network data so that escalations to L2 arrived
+      complete instead of arriving twice.</li>
+      <li>Followed the incident-handling and documentation procedures, and helped rewrite the parts
+      of them that did not survive contact with a real shift.</li>
+      <li>Kept shift handovers and alert hygiene clean, which removed a lot of duplicated work
+      between shifts.</li>
+    </ul>
+  </div>
+
+  <div class="job">
+    <div class="job-head">
+      <h3>Software Developer / Security Researcher</h3>
+      <span class="when">Prior to Dec 2024</span>
+    </div>
+    <p class="where">FPTA &middot; Tehran and remote</p>
+    <ul>
+      <li>Built applications, internal tools and automation in Python and C/C++: authentication,
+      dashboards, APIs, integrations.</li>
+      <li>Did vulnerability research and exploit development in lab environments, which is where the
+      memory-corruption and OS-internals knowledge comes from.</li>
+      <li>Wrote maintainable code and carried it through testing and debugging rather than handing it
+      over at the first green build.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Selected work</h2>
+  <p>Longer write-ups, including the parts that did not work, are on the
+  <a href="projects.html">project page</a>.</p>
+  <ul>
+    <li><b>MITRE ATT&amp;CK coverage app for Splunk ES.</b> Inventories every correlation search over
+    REST, parses its ATT&amp;CK annotations, and diffs them against the official technique list, so
+    the techniques nobody covers become visible instead of merely absent. Shipped with 14
+    gap-filling correlation rules and a tag-hygiene fix list for rules carrying technique IDs that
+    do not exist.</li>
+
+    <li><b>Purple-team detection-validation loop.</b> A web application scanner that records every
+    payload it fires, then reads the WAF's own telemetry back and grades what the WAF actually
+    caught. Blocked, detected, logged only, or never seen, per attack class, as a letter grade with
+    the evidence attached.</li>
+
+    <li><b>Scanner precision work.</b> Built a paired benchmark where every vulnerability class has a
+    real vulnerable endpoint and a safe twin that echoes payloads harmlessly, so recall and precision
+    are measured in one pass. Ten of ten on both. Against a deliberately reflective honeypot, zero
+    injection false positives.</li>
+
+    <li><b>Firewall log analysis pipeline.</b> Any firewall log in, threat analysis out. Fifteen log
+    formats detected by content, twelve vendors' policy stores normalized into one model, and a
+    389 MB estate that used to hang for fourteen hours now finishing in minutes.</li>
+
+    <li><b>Assembly-level vulnerability finder.</b> A neural oracle plus a hand-written x86-64
+    simulator that witnesses each weakness with real numbers, and an evolutionary search that mutates
+    the input rather than the program until it pins the exact byte that breaks it. Found a real
+    published CVE in a stripped commercial binary after seven fixes, none of which mention that
+    binary.</li>
+
+    <li><b>Symbolic regression without a language model.</b> Replaced the LLM scoring term in a
+    published Scientific Reports method with dimensional analysis and an operator basis. Recovered
+    all three benchmark equations exactly, and found three defects in the paper's own released
+    artefacts.</li>
+
+    <li><b>Containment MTTR measurement.</b> Measures the real gap between an alert firing and the
+    block landing on the perimeter router. The interesting part was catching two ways of getting the
+    number wrong, either of which roughly doubles it.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Education</h2>
+  <div class="job">
+    <div class="job-head">
+      <h3>M.Sc. Physics, Elementary Particles and Quantum Field Theory</h3>
+      <span class="when">2021 &ndash; 2023</span>
+    </div>
+    <p class="where">Shahid Beheshti University, Tehran, Iran</p>
+  </div>
+  <div class="job">
+    <div class="job-head">
+      <h3>B.Sc. Physics</h3>
+      <span class="when">2016 &ndash; 2020</span>
+    </div>
+    <p class="where">Shahid Beheshti University, Tehran, Iran &middot; coursework in programming and computer science</p>
+  </div>
+</section>
+
+<section>
+  <h2>Languages</h2>
+  <p>Persian (native) and English (fluent). I write technical deliverables in both, including full
+  right-to-left Persian reports.</p>
+</section>
+
+<section class="noprint">
+  <h2>More</h2>
+  <p>
+    <a class="cta" href="cv.html">Read the full CV</a>
+    <a class="cta" href="projects.html">See the project write-ups</a>
+  </p>
+</section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Built as plain HTML and CSS. No analytics, no trackers, and no external requests of any kind.
+    Print this page to get a PDF copy.</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work - Amirhossein Armanfar</title>
+<meta name="description" content="Detailed write-ups of security engineering, detection, purple team, forensics and applied machine learning projects, with measured results and stated limits.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <span class="sig">Amirhossein Armanfar</span>
+    <a href="index.html">Resume</a>
+    <a href="cv.html">Full CV</a>
+    <a href="projects.html" class="here">Work</a>
+    <a href="https://github.com/IAMA77">GitHub</a>
+  </div>
+</nav>
+
+<header class="mast">
+  <div class="wrap">
+    <h1>The work</h1>
+    <p class="role">Seventeen projects, what each one is for, and what it actually measured</p>
+    <div class="meta">
+      <a href="index.html">Resume</a>
+      <a href="cv.html">Full CV</a>
+      <a href="mailto:armanarmanof98@gmail.com">armanarmanof98@gmail.com</a>
+      <a href="https://github.com/IAMA77">github.com/IAMA77</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section>
+  <p class="lead">This page is the long version. Every project here was designed and built by me,
+  and each entry says what problem it solved, how it works, what it measured, and where it still
+  falls short. The failures are included on purpose. A tool that has never been caught being wrong
+  is a tool nobody has checked.</p>
+
+  <p>Some of this work was done inside a production environment and some of it is independent
+  research. Environment-specific details are deliberately absent throughout: no hostnames, no
+  address ranges, no internal identifiers. What is here is the method and the result.</p>
+</section>
+
+<div class="grouphead">
+  <h3>Detection engineering and SIEM</h3>
+  <p>The content and the plumbing that decide whether an attack is visible at all.</p>
+</div>
+
+<div class="proj">
+  <h3>ATT&amp;CK coverage measurement for Splunk ES</h3>
+  <p class="tagline">A Splunk app that answers "what do we not detect", not "what do we detect"</p>
+
+  <p>Most coverage reporting is built the wrong way round. It lists the techniques your rules cover
+  and produces a satisfying green matrix, which tells you nothing, because the interesting cell is
+  always the empty one. This app was written for a compliance audit and inverts the question.</p>
+
+  <p>It inventories every correlation search and detection rule on the search head through the REST
+  interface, so it needs no index and no assumptions about where content lives. It then parses each
+  rule's ATT&amp;CK annotations, including the older annotation format that some content packs
+  still use, and diffs the result against the complete official technique list, which the app
+  generates from MITRE's own published STIX data and ships as a lookup. Because the reference list
+  is complete, every technique nobody covers is visible by construction rather than by memory.</p>
+
+  <p>On top of that sits the reporting a lead actually needs: a technique-by-tactic matrix,
+  compliance percentages per tactic, a breakdown by where the rule came from, a gap list, and a
+  rule-health panel. The gap list separates out what I think of as quick wins, techniques where a
+  vendor rule is already installed and simply switched off. Those are a one-click improvement and
+  they should never be buried in the same list as techniques requiring new content and new
+  telemetry.</p>
+
+  <p>The audit also produced a rule pack: fourteen new correlation searches written specifically
+  against the gaps that came out of the matrix, each properly annotated. Along the way the tooling
+  surfaced a hygiene problem in the existing content that nobody had noticed. Several rules carried
+  technique identifiers that do not exist in the framework at all, others carried numeric IDs
+  missing the leading letter, and one technique had been pasted onto roughly eleven unrelated
+  rules. Every one of those was silently inflating the coverage number.</p>
+
+  <div class="result">
+    <b>Result.</b> A complete, generated technique reference rather than a hand-maintained one,
+    coverage measured against it, fourteen gap-filling rules delivered, and a list of annotation
+    defects that were quietly overstating coverage before the audit.
+  </div>
+
+  <ul class="stack">
+    <li>Splunk ES</li><li>SPL</li><li>Splunk REST API</li><li>Simple XML</li><li>Python</li><li>MITRE ATT&amp;CK STIX</li>
+  </ul>
+</div>
+
+<div class="proj">
+  <h3>Containment MTTR, measured properly</h3>
+  <p class="tagline">Time from alert firing to block landing, and the two ways of getting it wrong</p>
+
+  <p>The question was simple: how long does it take us to actually block an address after an alert
+  fires on it? The answer required correlating a SIEM notable with a configuration-logged block
+  command on the perimeter router. Getting a number was easy. Getting the right number was not, and
+  the two traps are the reason this project is worth describing.</p>
+
+  <p>The first trap is that the router line carries two timestamps. The syslog header is stamped by
+  the relay that received it; the device also writes its own clock into the message body. On the
+  incident I was measuring, the router's clock was running about eight and a half minutes ahead of
+  the relay. Parse the wrong one and the same incident reports at roughly seventeen minutes instead
+  of eight and a half, which is almost exactly double. Rather than just pick the right field and
+  move on, I extract the device clock and the resulting skew as their own fields, so the drift
+  becomes something you can alert on instead of something that silently corrupts a metric.</p>
+
+  <p>The second trap is subtler and applies to any SIEM-derived metric. A notable's timestamp is not
+  when the behaviour happened. It is when the search ran. The rule that fired here was looking back
+  across a fifty-nine minute window, so the event that triggered it could have occurred at any point
+  in that hour. Any MTTR built naively on the notable timestamp is measuring detection latency and
+  response latency mixed together, without saying so.</p>
+
+  <div class="result">
+    <b>Result.</b> A defensible 8 minutes 31 seconds for the measured incident, the method written
+    down so it reproduces, clock skew promoted to a monitored field, and both failure modes
+    documented next to the search so the next person does not rediscover them the hard way.
+  </div>
+
+  <ul class="stack">
+    <li>Splunk ES</li><li>SPL</li><li>props.conf</li><li>Cisco syslog</li><li>Dashboard</li>
+  </ul>
+</div>
+
+<div class="proj">
+  <h3>Alert-to-firewall response automation</h3>
+  <p class="tagline">A rebuild of an in-house blocking script, and the twenty three defects it was hiding</p>
+
+  <p>An existing internal script took fired alerts from the SIEM and pushed block commands to the
+  perimeter firewalls. I was asked to turn it into something maintainable. What it became was a
+  packaged application: a desktop interface with eight working views, a proper decision pipeline,
+  and a standalone build that runs on a machine with no Python installed.</p>
+
+  <p>The design decisions matter more than the rewrite. The central one is that <b>nothing blocks
+  until a human has explicitly enabled that rule</b>. Blocking is off by default, dry run is on by
+  default, and the mode is manual. This is not timidity. A correlation rule whose output happens to
+  carry an internal address in the wrong field will cheerfully blackhole your own estate, at machine
+  speed, at three in the morning.</p>
+
+  <p>Supporting that, rules are graded by the strength of the evidence that they are safe to
+  automate at all. A rule where the address field has been observed on a genuine notable is ground
+  truth. A rule where the field merely appears in the search text is a guess. Those are displayed
+  differently because they are different things. Commands to network devices are templates treated
+  as data rather than assembled strings, and anything arriving from the SIEM, including rule names,
+  is sanitised before it is interpolated. Credentials moved out of source and into platform-level
+  key storage, because the original held the SIEM and SSH passwords as string literals, and
+  packaging that into a distributable executable would have shipped them in clear text to anyone
+  who cared to look.</p>
+
+  <p>The application ships a sixty-six check offline self-test that runs from the packaged build
+  against a mock SIEM. Two of those checks exist purely as packaging canaries: they confirm that
+  the SSH library actually imports and that the scheduler actually fires a job. Both are lazy or
+  entry-point based, so a packaging mistake there would not surface until production.</p>
+
+  <div class="result">
+    <b>Result.</b> Twenty three defects found and documented in the original. The worst three: a
+    management function that was a stub returning its own argument while the caller printed success,
+    so every block against one vendor's firewalls had silently done nothing at all; a "blocked" flag
+    that never expired although the search behind it assumed a twenty-four hour window; and expired
+    temporary whitelist entries that could never be whitelisted again. I also advised rotating the
+    credentials that had been sitting in the source.
+  </div>
+
+  <div class="caveat">
+    <b>Worth knowing.</b> A useful surprise from this work: recent Python no longer classifies the
+    carrier-grade NAT range as private, while the documentation ranges reserved for examples <i>are</i>
+    classified as private. Test fixtures written with documentation addresses get refused by a
+    correct never-block check. Routability is now decided explicitly rather than by trusting the
+    standard library's notion of private.
+  </div>
+
+  <ul class="stack">
+    <li>Python</li><li>Tkinter</li><li>PyInstaller</li><li>Splunk REST API</li><li>Cisco IOS-XR / IOS / ASA / NX-OS</li><li>FortiOS</li><li>DPAPI</li>
+  </ul>
+</div>
+
+<div class="proj">
+  <h3>Denial-of-service detection dashboard</h3>
+  <p class="tagline">One picture, several time horizons</p>
+
+  <p>Volumetric and application-layer denial of service look completely different depending on the
+  window you view them through. A burst that is obvious over sixty seconds vanishes into the noise
+  over twenty-four hours, and a slow resource-exhaustion attack does the opposite. This dashboard
+  and its supporting macros show several windows at once so the analyst does not have to guess which
+  one to open first.</p>
+
+  <ul class="stack">
+    <li>Splunk</li><li>Simple XML</li><li>SPL macros</li>
+  </ul>
+</div>
+
+<div class="grouphead">
+  <h3>Purple team and offensive tooling</h3>
+  <p>Attacking your own estate is easy. Proving what your defences did about it is the hard part.</p>
+</div>
+
+<div class="proj">
+  <h3>Web application security scanner</h3>
+  <p class="tagline">Authorized testing engine built around precision rather than around coverage</p>
+
+  <p>This is a PowerShell scanning engine with a Next.js dashboard on top, covering the usual
+  ground: SQL and NoSQL injection, cross-site scripting, command injection, path traversal,
+  server-side request forgery, template injection, open redirect, CORS and header misconfiguration,
+  prototype pollution, parameter pollution, JSONP, API security. Roughly twenty isolated modules, a
+  crawler, and a couple of Python engines for deeper analysis and stress testing.</p>
+
+  <p>None of that is what makes it interesting. Every scanner has a feature list. What almost none
+  of them have is a defensible false-positive rate, and that is where nearly all of the engineering
+  went.</p>
+
+  <h4>How I measured it</h4>
+
+  <p>The first tool I built was not a check, it was a target. A honeypot that reflects every payload
+  back into the page, HTML-encoded, with no actual vulnerability anywhere in it. It looks maximally
+  suspicious and is completely safe. Any finding the scanner reports against it is, by construction,
+  a false positive. That is a much better instrument than judgement, because it turns "does this
+  look right" into a number you can drive to zero.</p>
+
+  <p>Then I built the complement: a paired benchmark where every vulnerability class has a genuinely
+  vulnerable endpoint and a reflective-but-safe twin sitting next to it. One pass over that target
+  measures recall and precision simultaneously, which is the only honest way to report either, since
+  you can trivially get perfect recall by flagging everything.</p>
+
+  <h4>What the honeypot caught</h4>
+
+  <p>The false positives it exposed were not near misses. They were logic errors that had been
+  invisible because the scanner had only ever been pointed at things that were actually broken.</p>
+
+  <ul>
+    <li>The server-side request forgery check was matching on cloud metadata addresses appearing in
+    the response. Those addresses were in the response because the scanner had just injected them.
+    It fired on essentially every request.</li>
+    <li>A confirmation step intended to raise confidence was instead forcing <i>every</i> confirmed
+    finding to critical severity, which is how a scan report ends up with twelve criticals and no
+    credibility.</li>
+    <li>The cross-site scripting check treated the mere appearance of a payload as a vulnerability.
+    Reflection is not a vulnerability. The rewrite requires a breakout character to survive into the
+    response verbatim, which is the actual condition that matters.</li>
+    <li>A Java deserialization check matched on the string "Java", which also matches "JavaScript".
+    Every site with a script tag looked like a vulnerable Java application.</li>
+    <li>A NoSQL check fired on a response-length difference alone, so any application backed by a
+    relational database looked injectable. It now requires either a database-specific error
+    signature or a strict match-all versus match-none differential.</li>
+    <li>A method-override check counted an HTTP 500 as acceptance. A crash is not an acceptance.</li>
+  </ul>
+
+  <div class="result">
+    <b>Result.</b> On the paired benchmark: <b>10 of 10 recall and 10 of 10 precision</b> in the
+    same pass. On the reflective honeypot: <b>zero injection false positives</b>, with only three
+    genuine low and informational findings remaining. Against OWASP Juice Shop the report went from
+    21 findings with 12 criticals to 8 findings with zero fabricated criticals, all true positives,
+    with the one real SQL injection still correctly the sole critical. No true positive was lost
+    anywhere in the process, which was the constraint the whole exercise ran under.
+  </div>
+
+  <div class="caveat">
+    <b>The bug I am least proud of and most glad I found.</b> Authenticated scanning was silently
+    sending no session at all. The scanner set the cookie header manually, but the underlying HTTP
+    client had its own cookie container enabled, which overrides a manually set header and drops it.
+    Every authenticated scan had been running as an anonymous user, and nothing anywhere reported an
+    error. It now injects cookies into the pooled container directly. This is exactly the class of
+    defect that makes a tool report a clean result for the wrong reason, which is the failure mode I
+    care about most.
+  </div>
+
+  <ul class="stack">
+    <li>PowerShell</li><li>Python</li><li>Next.js</li><li>TypeScript</li><li>Prisma</li><li>OWASP Juice Shop</li>
+  </ul>
+</div>
+
+<div class="proj">
+  <h3>Detection-validation loop</h3>
+  <p class="tagline">The purple-team layer: attack, then grade what the WAF actually did about it</p>
+
+  <p>This is the project I would point at first. It converts a red-team tool into a closed purple
+  loop, and it exists because "we have a WAF" and "the WAF caught it" are different statements and
+  almost nobody measures the gap between them.</p>
+
+  <p>The loop has four stages. The scanner attacks. Every outbound payload is classified and written
+  to an attack ledger. The security device's own logs are then read back in and correlated against
+  that ledger, attack by attack. Finally the result is scored.</p>
+
+  <p>Keeping the two halves aligned is the design problem. If the attacking side and the grading
+  side each carry their own notion of what counts as SQL injection, the report measures the
+  disagreement between two dictionaries rather than the coverage of a device. So both sides read a
+  single shared vocabulary file: fifteen attack classes, with the request signatures the engine uses
+  to classify what it is sending and the device signatures the correlator uses to decide whether the
+  device recognised it. One file, one definition, both directions.</p>
+
+  <p>The correlator detects the log format by content, which matters because nobody exports these
+  logs the same way twice. It handles JSON lines, CEF, key-value, syslog-wrapped variants and
+  common-log-format access logs, and takes several heterogeneous files merged together. Each attack
+  then lands in one of four honest outcomes: blocked, detected but allowed through, logged only with
+  no security verdict, or no trace whatsoever. Those roll up into a composite score weighted across
+  detection, prevention and visibility, presented as a letter grade with a per-class scorecard,
+  because a device that is excellent at SQL injection and blind to traversal deserves a report that
+  says so rather than an average.</p>
+
+  <p>On top of that sits a payload-level diff: the literal comparison of what was sent against what
+  appears in the log, matched to the exact request by path and parameter value rather than by the
+  payload floating anywhere in the file. That distinction is not pedantic. Matching loosely
+  over-credits enormously, because twenty variants of the same injection all match the single event
+  the device happened to log.</p>
+
+  <div class="result">
+    <b>Result.</b> End-to-end validation on a scan of over eleven hundred catalogued attacks against
+    a matching device log: injection and traversal classes fully blocked, cross-site scripting and
+    request forgery detected but allowed through, redirects present only in access logs, and two
+    classes correctly reported as completely absent from the telemetry rather than quietly scored as
+    passing.
+  </div>
+
+  <div class="caveat">
+    <b>A correctness fix that lowered nothing.</b> A later audit found a real flaw in my own scoring.
+    One outcome matched a device event for a <i>different</i> attack on the same path and attached
+    its identifier to this attack, implying the device had misclassified this request. Device events
+    are per request, so that implication was simply false. I removed the outcome, folded those cases
+    into "logged only" with a separate flag noting the device is active on that endpoint, and
+    restricted specific verdicts and event identifiers to the cases where they genuinely apply. The
+    grades came out identical. The fix was about honesty, not about the number, which is precisely
+    why it was worth doing.
+  </div>
+
+  <ul class="stack">
+    <li>Python</li><li>PowerShell</li><li>F5 BIG-IP ASM / AFM</li><li>CEF</li><li>Next.js</li>
+  </ul>
+</div>
+
+<div class="proj">
+  <h3>WAF coverage-gap analyzer</h3>
+  <p class="tagline">Given the traffic that really hit this device, what is it missing?</p>
+
+  <p>A standalone companion to the validation loop, aimed at the case where you cannot run an attack
+  campaign and only have logs. It reads web application firewall and network firewall telemetry and
+  answers a single question for a detection engineer: given the traffic that actually reached this
+  device, what is it failing to recognise, and what is it recognising but not enforcing.</p>
+
+  <p>Those two failures are genuinely different and usually get conflated. A device that does not
+  recognise an attack class has a signature gap. A device that recognises it perfectly and is set to
+  alert rather than block has a policy gap. The first needs new signatures, the second needs a
+  conversation with whoever owns the policy, and reporting them together helps nobody.</p>
+
+  <p>It is standard library only, so it runs on any host with Python and no install step, takes
+  multiple files including compressed ones, and emits plain text, a twenty-three section JSON
+  document and a self-contained HTML report. The exit codes are meaningful: zero for no
+  high-severity gap, one for nothing recognised in the input at all, two for at least one confirmed
+  high or critical gap. That last distinction matters, because an empty result and an unparsed file
+  look identical in a report and should never look identical to a pipeline.</p>
+
+  <ul class="stack">
+    <li>Python (standard library only)</li><li>F5 ASM / AFM</li><li>HTML reporting</li>
+  </ul>
+</div>
+
+<div class="grouphead">
+  <h3>Incident response, forensics and assessment</h3>
+  <p>What you do when the telemetry has run out and someone needs an answer anyway.</p>
+</div>
+
+<div class="proj">
+  <h3>Memory forensics of a suspected compromise</h3>
+  <p class="tagline">Nine gigabytes of RAM, a suspicious-looking loop, and a benign verdict</p>
+
+  <p>A Windows Server 2022 management host was behaving oddly enough to warrant a full memory
+  capture. The image was nine gigabytes, taken live from a running virtual machine, and the analysis
+  ran under Volatility 3.</p>
+
+  <p>The immediately suspicious behaviour was a Java process spawning a process-listing utility on a
+  thirty second loop, which reads exactly like an implant beaconing and enumerating. It was a
+  vendor's storage-management service doing scheduled housekeeping through its Java service wrapper.
+  Separately, the injected-code scan produced hits that looked like classic shellcode residue.
+  Tracing them through gave two mundane sources: a regular-expression engine's just-in-time compiler
+  writing executable pages, which is what a JIT is for, and an antivirus product's own syscall
+  trampoline in the 32-bit compatibility layer. Both are false positives by design; both are exactly
+  what an injected-code scan is supposed to flag.</p>
+
+  <p>The real difficulty was that the image was heavily smeared. A live capture of a busy machine is
+  not a coherent snapshot, and the kernel structures shift underneath the acquisition. The linked
+  lists that the standard process, module, registry-hive and network plugins walk were broken, so
+  those plugins produced either nothing or nonsense. The way through is to stop walking lists and
+  start scanning memory pools for the structures directly, and I wrote two custom plugins to do
+  that: one to recover command lines and image paths from scanned process objects, another to run
+  the injected-code analysis over scanned processes rather than over the broken list.</p>
+
+  <div class="result">
+    <b>Verdict.</b> No malware. Every indicator that triggered the investigation traced to a
+    legitimate cause, named in the report.
+  </div>
+
+  <div class="caveat">
+    <b>What the report also said.</b> Network state and registry-based persistence could <i>not</i>
+    be established from this image, because the structures those questions depend on were among the
+    ones the smearing destroyed. Rather than let a clean verdict imply those had been checked, I
+    stated the limitation explicitly and recommended corroborating both from the endpoint and SIEM
+    telemetry, which was available and unaffected. A benign verdict is only worth something if the
+    boundary of what it covers is written next to it.
+  </div>
+
+  <ul class="stack">
+    <li>Volatility 3</li><li>Python (custom plugins)</li><li>Windows internals</li><li>Memory acquisition</li>
+  </ul>
+</div>
+
+<div class="proj">
+  <h3>Disk and media security assessment toolkit</h3>
+  <p class="tagline">103 controls against ISO and NIST, on hardware that refuses to answer</p>
+
+  <p>A structured assessment of disk and storage-media security: 103 controls across fourteen
+  worksheets, built against ISO/IEC 19790, ISO/IEC 24759 and NIST SP 800-88 Rev.1, covering
+  encryption state, key protection, sanitisation and disposal, firmware, physical handling and
+  evidence retention. PowerShell for the collection, Python for the analysis and reporting.</p>
+
+  <p>The engineering problem was that the target media was only ever reachable through a RAID
+  controller. There is no direct path to the drive, and the standard health-query tools simply
+  return nothing when pointed at it. So the toolkit probes: it works through the known controller
+  passthrough types in turn until one returns identifiable device data, then caches the winner.
+  Which one wins is genuinely unpredictable and depends on the controller in front of the disk.</p>
+
+  <p>The part I would defend hardest is the validation. Rather than trust the tool, I ran it six
+  times across two builds and three operating modes against the real hardware, then diffed the
+  outputs. Two findings came out of that. First, the three modes were a label rather than a code
+  path: after normalising timestamps, the run logs of two supposedly different modes were
+  byte-identical, and no field-level difference anywhere changed a control's status. Second, and
+  more seriously, several controls were passing on evidence that said the opposite. One counted the
+  header and error lines of a command's output as though they were encryption key protectors, so it
+  reported a healthy key configuration for a disk whose own tooling said no key protectors existed
+  at all. Another pair passed on probes whose structured output explicitly reported failure. One
+  compared a null value to a null value and passed.</p>
+
+  <div class="result">
+    <b>Result.</b> Six-run cross-validation against real hardware, producing a documented set of
+    confirmed defects reproducing in both builds, and a corrected assessment of the disk itself.
+    Deliverables in HTML, JSON, CSV and a full right-to-left Persian report with narrative and
+    signature block.
+  </div>
+
+  <div class="caveat">
+    <b>Two limits stated in the deliverable.</b> The RAID controller in front of this disk does not
+    pass health data through at all. Device identity is real; attribute, error-log and self-test data
+    are not, and per-drive health needs the vendor's own array tooling rather than a generic utility.
+    Separately, the deliverable the organization needed was a report about the <i>disk</i>, not a
+    critique of my toolkit. Corrected facts belong in the report; the tool's own defects belong in
+    the tool's issue list. Keeping those separate was the right call and I would make it again.
+  </div>
+
+  <ul class="stack">
+    <li>PowerShell</li><li>Python</li><li>ISO/IEC 19790</li><li>ISO/IEC 24759</li><li>NIST SP 800-88</li><li>RAID passthrough</li><li>Persian RTL reporting</li>
+  </ul>
+</div>
+
+<div class="grouphead">
+  <h3>Analysis pipelines and applied machine learning</h3>
+  <p>Where the physics training earns its place. Larger systems, measured against baselines that
+  were allowed to win.</p>
+</div>
+
+<div class="proj">
+  <h3>Firewall log analysis pipeline</h3>
+  <p class="tagline">Any firewall log in, threat analysis out, at estate scale</p>
+
+  <p>The largest thing on this page. You point it at firewall or network logs of essentially any
+  provenance and it produces a full analysis: what the network looks like, what is talking to what,
+  which assets matter, what looks like an attack, and what your firewall policy is doing about it.</p>
+
+  <p>Fifteen log formats are detected by content rather than by filename or configuration. Twelve
+  different vendors' policy configurations, from command-line dumps to management-API exports to
+  cloud security groups, normalise into one internal model, so every downstream analysis stays
+  vendor-blind. Detection runs in layers: a deterministic rule engine, correlated multi-event
+  detections, a probabilistic layer, and kill-chain reconstruction that assembles individual
+  detections into incidents with a narrative. Output includes ATT&amp;CK Navigator layers, STIX
+  bundles and alert streams, plus generated SIEM searches whose thresholds come from the estate's own
+  percentiles rather than from a number somebody once picked.</p>
+
+  <h4>The fourteen-hour hang</h4>
+
+  <p>A 389 megabyte log with 235,162 distinct internal hosts ran for about fourteen hours without
+  finishing. Rather than guess, I sampled the running process's stack and got the answer directly:
+  it was inside leave-one-out cross-validation. That routine is quadratic in the number of hosts,
+  and worse, it rebuilt a full list and a full array copy on every single iteration.</p>
+
+  <p>The detail that makes this a good story is what the routine produced. Two accuracy percentages.
+  Displayed in a summary. Feeding into nothing. Fourteen hours of quadratic work for two cosmetic
+  numbers.</p>
+
+  <p>The fix keeps the exact path below a threshold, so small estates produce byte-identical results
+  to before, and above it switches to a deterministic seeded subsample with vectorised distance
+  computation. The estimate matches the true value where both can be computed. I then went looking
+  for the other places I assumed would be walls and measured them instead of rewriting them, and
+  they were fine, so I left them alone.</p>
+
+  <h4>Testing the parser against reality</h4>
+
+  <p>The parser claimed broad vendor support. I did not believe it, so I collected genuine sample
+  logs from public vendor test suites and ran them through. Four formats parsed at zero percent: one
+  vendor's structured syslog export, one firewall platform's rule-logging format, one router
+  platform's access-list logging, and any JSON exported as an array rather than as newline-delimited
+  objects. That last one is a good lesson in itself, since the sample was from a well-known tool and
+  looked like JSON in every respect except the one that mattered. All four were fixed and pinned as
+  tests.</p>
+
+  <h4>Judgement, not just detection</h4>
+
+  <p>Three pieces exist because raw detection output lies by omission.</p>
+
+  <ul>
+    <li><b>Not every deny is a threat.</b> Denies get classified by what they actually are: policy
+    working as intended, internet background radiation, misconfiguration noise, genuine probing,
+    successful bypass, or something reaching for a valuable asset. On the sample estate roughly
+    sixty-five percent were dampened as noise. An analyst handed every deny as an alert learns to
+    ignore denies.</li>
+    <li><b>Importance is not degree.</b> Assets are scored as crown jewels on evidence: the role
+    they play, how well the policy protects them, the weight of data crossing them on ports that
+    matter, and how many distinct consumers they serve. A busy host is not automatically an important
+    one, and connection count alone never qualifies an asset.</li>
+    <li><b>Policy is a helpful hand, never gospel.</b> A vendor-neutral audit of the policy itself
+    runs fifteen best-practice checks: any-to-any accepts, administrative ports reachable from
+    untrusted zones, rules with logging disabled, shadowed rules, and enabled accept rules that no
+    observed traffic has ever used. My favourite is shadowed denies, which are protection on paper
+    only, since a rule that never evaluates protects nothing.</li>
+  </ul>
+
+  <div class="result">
+    <b>Result.</b> Full pipeline at 150,000 distinct hosts, 352,000 flows and 106 megabytes completes
+    in about three minutes where it previously did not complete at all. On a 45,000-host estate the
+    specific hot path went from 75 seconds to 7.3. Six vendors mixed in a single run auto-detect
+    correctly with 87 percent of lines parsed, the remainder being lines that are correctly not
+    connection records. All test suites green.
+  </div>
+
+  <ul class="stack">
+    <li>Python</li><li>numpy</li><li>NetworkX</li><li>PyTorch</li><li>15 log formats</li><li>12 firewall vendors</li><li>STIX 2.1</li><li>ATT&amp;CK Navigator</li>
+  </ul>
+</div>
+
+<div class="proj">
+  <h3>Attack-path modelling and remediation planning</h3>
+  <p class="tagline">From firewall logs to a ranked answer for "what should we change first?"</p>
+
+  <p>The predecessor to the pipeline above, and still the most complete answer I have built to the
+  question every risk conversation stalls on. It reconstructs a network topology from firewall logs,
+  traces the critical paths from the perimeter to the assets that matter, and enumerates how each
+  system along those paths could be compromised, using public vulnerability data rather than
+  speculation. It touches no host. "Compromise" here is a hypothesis over CVE data, not an action.</p>
+
+  <p>It is grounded in real datasets: the national vulnerability database, the catalogue of known
+  exploited vulnerabilities, exploit-prediction scoring across the full published set, a public
+  exploit archive of over twenty-five thousand CVEs with working exploits, and the ATT&amp;CK group
+  data covering 174 threat groups and their technique usage. Exploitability is a weighted combination
+  of those rather than a raw severity score, because severity alone has never predicted what actually
+  gets used.</p>
+
+  <p>Every scenario renders to a fixed-layout activation image where each host, weakness class and
+  impact occupies a permanent pixel. That makes two scenarios directly comparable by subtracting one
+  picture from another, and it makes the whole corpus readable by a convolutional network. The
+  labelled output is 464 samples, 392 of them internal-origin, which was the deliberate emphasis:
+  insider and already-compromised-host movement is the case most modelling quietly skips.</p>
+
+  <p>The planner is the point of all of it. Given the current state, it ranks candidate changes,
+  cutting a connection, patching a host, isolating a host, by how much risk each removes.</p>
+
+  <div class="result">
+    <b>Result.</b> On held-out states, correlation between predicted and actual risk reduction is
+    <b>0.997</b>, with the top-ranked action matching the true best action <b>94 percent</b> of the
+    time, and generated plans removing around <b>70 percent</b> of total measured risk. Critically,
+    every reduction reported to the user is measured by re-running the simulator after the change,
+    not predicted by the network. The network ranks; the simulator verifies.
+  </div>
+
+  <div class="caveat">
+    <b>Five defects found in my own audit.</b> Role inference picked the lowest-numbered port, so a
+    web server that had been probed on SSH was classified as an SSH host. Product matching against
+    the exploited-vulnerability catalogue was loose enough that one vendor's database product
+    absorbed a different product entirely. The permutation images collapsed whenever a weakness class
+    fell outside the canvas layout. Without an asset inventory nothing was ever marked critical, so
+    criticality is now inferred from role. And the parser accepted syntactically invalid addresses.
+    All five are fixed and covered by determinism checks that assert byte-identical output across
+    runs.
+  </div>
+
+  <ul class="stack">
+    <li>Python</li><li>PyTorch</li><li>NetworkX</li><li>NVD</li><li>CISA KEV</li><li>EPSS</li><li>Exploit-DB</li><li>MITRE ATT&amp;CK</li>
+  </ul>
+</div>
+
+<div class="proj">
+  <h3>Image-based attack planner</h3>
+  <p class="tagline">Can a network choose the next attack step from a picture of the state?</p>
+
+  <p>A research prototype exploring an odd idea: render the entire current state of an attack
+  knowledge graph as a deterministic three-channel image, then have a convolutional network pick the
+  next graph transition from the image alone, with no access to the graph structure it came from.</p>
+
+  <p>Training went in two stages, first cloning the behaviour of an oracle that can see the graph,
+  then reinforcement against a simulator. The first version ran on synthetic structure. The version
+  that matters runs on real data: a knowledge graph built from published attack-pattern and weakness
+  catalogues, 238 nodes and 541 edges, including 47 genuine "this technique can precede that one"
+  sequences taken from the source data rather than invented.</p>
+
+  <div class="result">
+    <b>Result.</b> On the real-data graph the planner reaches its goal on <b>94 percent</b> of
+    held-out scenarios in 4.8 steps on average, against <b>15 percent</b> for random action
+    selection. A representative discovered plan runs deceptive interaction, into identity spoofing,
+    into pharming, into data exfiltration, which is a coherent chain the model was never shown.
+  </div>
+
+  <div class="caveat">
+    <b>Two things I had to fix, and one limit.</b> The reinforcement stage was standardising returns
+    <i>within</i> each short episode, which systematically punishes the necessary setup steps that
+    precede a reward; batching the standardisation across episodes fixed it. And greedy inference
+    needed explicit episode memory, because without it the model loops forever on a
+    highest-scoring action that has already failed. The limit: this is entirely abstract. It plans
+    over a knowledge graph with abstract event tokens and touches no real system, and I would not
+    present it as anything more than a working demonstration of the mechanism.
+  </div>
+
+  <ul class="stack">
+    <li>Python</li><li>PyTorch</li><li>CNN</li><li>REINFORCE</li><li>MITRE CAPEC</li><li>CWE</li>
+  </ul>
+</div>
+
+<div class="proj">
+  <h3>Assembly-level vulnerability finder</h3>
+  <p class="tagline">Give it assembly or a binary; get every weakness, on a line you can look at</p>
+
+  <p>This started as a question about whether the low-level knowledge from my exploit-development
+  years could be made mechanical. It takes an assembly file or a compiled binary and reports every
+  weakness it can find, each one localised to a specific line.</p>
+
+  <p>Ten input forms, four assembly dialects and six encodings plus ELF, PE and raw bytes, all
+  normalise into a single intermediate representation used by everything downstream, including model
+  training. The classifier combines three views: instruction tokens through a convolutional network,
+  the basic-block graph through a graph network, and named features through a small dense network.</p>
+
+  <p>The core of it is a hand-written x86-64 interpreter rather than a wrapper around an existing
+  emulator, and that was a deliberate and initially uncomfortable choice. Two reasons. Real analysis
+  input frequently will not assemble or link, so anything requiring a working build is useless on the
+  material that actually shows up. More importantly, the machine has to be told things a real CPU has
+  no concept of: which bytes are attacker-controlled, which allocation has been freed, which register
+  is supposed to hold a pointer. Library calls are modelled rather than executed, because that is
+  where the interesting behaviour lives.</p>
+
+  <p>Alongside it runs an evolutionary search over <i>inputs</i>, never over the program. The
+  instruction stream is hashed before and after and asserted identical, which is the hard constraint:
+  the subject of the analysis must not change. Once it finds a fault, a deterministic bisection pins
+  the exact boundary, so the finding reads "safe up to 47 bytes, fires at 48" rather than "possible
+  overflow".</p>
+
+  <p>The output I care most about is the attack-chain report: for every weakness, every distinct
+  route from input to fault, listing the ordered guards the input passed with the real compared
+  values, and the faulting instruction. Each route is re-run through a fresh simulator before it is
+  printed, so it is a transcript rather than a story. Routes are de-duplicated by decision structure
+  rather than by payload shape, because a double-free that fires on any input is one door with ten
+  different keys, not ten findings.</p>
+
+  <div class="result">
+    <b>Result.</b> Classifier at F1 <b>0.876</b> and AUC <b>0.970</b> on a grouped split. Every
+    planted weakness in the test corpus witnessed with exact numbers, of the form "4 bytes past an
+    80-byte array, first failing at index 20". Documentation is verified by a test that parses every
+    documented command against the real command-line parser, so the manual cannot rot.
+  </div>
+
+  <div class="caveat">
+    <b>The audit that retracted a result.</b> I tested the simulator by writing <i>correct</i> code
+    shaped like each defect and requiring silence. Three false-positive classes came out, all of them
+    the same underlying sin: reporting my own ignorance as the program's bug. An unmodelled function
+    call returning zero became a fake null-pointer dereference. Seeding every argument register with
+    a pointer meant a perfectly correct memory copy received a pointer as its length argument and was
+    reported as a 69,784-byte overflow on the string "hello". And a safe truncation idiom was judged
+    at the wrong instruction instead of at function exit.
+    <br><br>
+    That last one had consequences. A previously celebrated result, finding a real defect in the
+    clean negative-control sample, was my own tool's false positive. Worse, a test had been written
+    asserting it, which had quietly promoted the bug to a requirement. I retracted it in writing, in
+    place, next to the original claim, and fixed the test. I would rather publish that than the
+    version where it never happened.
+  </div>
+
+  <div class="caveat">
+    <b>A model I deleted after measuring it.</b> The tool shipped an ensemble combining the neural
+    classifier with a heuristic scorer. Measured properly, the heuristic alone scored AUC
+    <b>0.4633</b>, which is worse than random, because good and bad variants of the same function
+    share the same risky library calls, so a presence-keyed scorer ranks them backwards. Every
+    mixing weight was worse than the neural model on its own. I removed the ensemble entirely, all
+    planted weaknesses were still found, and the test suite got four times faster. A component that
+    loses to its own baseline is a result worth reporting, not a feature worth keeping.
+  </div>
+
+  <ul class="stack">
+    <li>Python</li><li>PyTorch</li><li>CNN + GNN</li><li>x86-64 simulator</li><li>Genetic algorithms</li><li>ELF / PE</li><li>425 tests</li>
+  </ul>
+</div>
+
+<div class="proj">
+  <h3>Finding a real CVE in a stripped commercial binary</h3>
+  <p class="tagline">The same tool, pointed at something that was not built to be found</p>
+
+  <p>The honest test of the analyzer above was not another crafted sample. It was a real, stripped,
+  32-bit commercial binary: PCMan FTP Server 2.0.7, 422 functions, no symbols. The requirement was
+  to find the publicly documented stack overflow in it, produce no false positives, and stay general.
+  No tuning to that binary, that protocol or that command.</p>
+
+  <p>It missed it entirely. Zero findings of the relevant class.</p>
+
+  <p>The reason is the interesting part. The vulnerable copy, an unbounded string copy into a
+  516-byte stack buffer, sits behind a conditional branch whose outcome depends on the return value
+  of an internal function the engine does not model. The engine was a single-path concrete
+  interpreter: at every branch it evaluates the flags and commits. Where the flags come from
+  something unknown, it is not evaluating, it is guessing, and it guessed wrong and walked straight
+  past the vulnerable function. The input search could not help either, because the gate was never
+  input-driven in the first place.</p>
+
+  <p>Seven fixes followed, and the constraint was that not one of them may reference that binary,
+  FTP, or any specific input. Each gates on a measured property instead.</p>
+
+  <ul>
+    <li><b>Explore branches decided by unknown values.</b> When a branch's flags were set from
+    something unmodelled, explore both successors under a bounded search rather than committing.
+    Findings from a forced path are labelled as such, so the reader knows an assumption was made.</li>
+    <li><b>Size boundary probes per function.</b> A single global probe ladder run against all 422
+    functions starved the budget before the vulnerable function was even reached, collapsing coverage
+    to 2.4 percent. Sizing probes to each function's own buffers restored 96.9 percent coverage of
+    the whole binary in about five minutes.</li>
+    <li><b>Require plausibility on forced paths.</b> An assumption-laden path may only report
+    memory-corrupting writes, never over-reads, and the overflow must be proportionate to the buffer.
+    That alone rejected a bogus finding claiming a four-byte store landed seventy thousand bytes past
+    a sixteen-byte local.</li>
+    <li><b>Fix a 32-bit asymmetry.</b> Suppression of numeric-seeded values used as pointers existed
+    for register parameters but not for stack parameters. On 32-bit code every parameter is on the
+    stack, so the suppression was effectively absent exactly where it was needed most.</li>
+    <li><b>Gate the act-on list by attacker relevance.</b> A null dereference that fires identically
+    under an empty input and under an attack is not a weakness someone steers into, it is a gap in my
+    model. It stays in the full report as a lead and is demoted from the high-confidence list.</li>
+    <li><b>Suppress a recovery artefact.</b> Frame-layout recovery sometimes splits one compiler
+    variable into two adjacent slots, so an ordinary read appears to cross a boundary that the
+    recovery invented. Suppressed for reads staying inside their own frame only.</li>
+    <li><b>Fix a genuinely dead parameter</b> in the calling-convention recovery, where a force
+    option had never worked because the early-return guard ran before the parameter was read.</li>
+  </ul>
+
+  <div class="result">
+    <b>Result.</b> The CVE is found, with the exact shape: a write of 518 bytes running 2 bytes past
+    a 516-byte stack local, in the right function, matching the published overflow. False positives
+    cut at source from 130 function-level findings to roughly 90, and cut again in the
+    high-confidence tier. The full suite of 861 tests passed after every individual fix, which is how
+    I know none of the seven was secretly a special case.
+  </div>
+
+  <div class="caveat">
+    <b>What I took from it.</b> A single-path concrete interpreter silently gambles at every branch
+    it cannot evaluate, and a weakness behind an unmodelled predicate is invisible until you explore
+    both sides. A global probe ladder is what starves the budget before a real binary's interesting
+    function is reached. And the dominant false positive on real binaries is not one bug but three
+    separate mechanisms, where the tell for an artefact is input-independence: if it fires identically
+    whatever you send, it is not being triggered by anything.
+  </div>
+
+  <ul class="stack">
+    <li>Python</li><li>x86-64</li><li>Borland PE</li><li>Symbolic exploration</li><li>CVE-2025-4871</li><li>861 tests</li>
+  </ul>
+</div>
+
+<div class="proj">
+  <h3>Symbolic regression without a language model</h3>
+  <p class="tagline">Replacing an LLM with dimensional analysis, and auditing the paper it came from</p>
+
+  <p>A published method in Nature Scientific Reports performs physics-informed symbolic regression,
+  recovering governing equations from data, using a large language model as one of three terms in its
+  loss function. The LLM scores how physically plausible a candidate equation looks. I wanted to know
+  whether that term was doing real work, or whether the physics could do it directly.</p>
+
+  <p>The replacement is a pipeline: probe the data for structure, build a restriction dictionary of
+  what the physics permits, reduce the variables through Buckingham-Pi dimensional analysis, enumerate
+  an operator basis in the style of effective field theory, fit with orthogonal matching pursuit under
+  a minimum-description-length stopping criterion, and beam search over subsets of the restrictions.
+  There is a learned component, a 27,000-parameter tree-structured scorer, but it is distilled from an
+  exact unit checker, so no language model is involved even during training.</p>
+
+  <p>The dimensional analysis and operator basis are the master's degree doing the work directly.
+  Buckingham-Pi is how a physicist reduces a problem before attempting it, and enumerating an operator
+  basis ordered by relevance is exactly the effective-field-theory habit.</p>
+
+  <div class="result">
+    <b>Result.</b> Exact structural recovery of all three of the paper's benchmark dynamics, one term
+    each, at R-squared 1.0, in around half a second median runtime. On the AI-Feynman equation set via
+    a public benchmark suite, 15 of 20. Genetic-programming baselines, given the same budget, recover
+    0 of 5.
+  </div>
+
+  <div class="caveat">
+    <b>Three defects in the paper's released artefacts.</b> Each is pinned as a characterisation test,
+    so the claim is reproducible rather than asserted.
+    <br><br>
+    First, their tree-distance metric parser drops all function arguments, and consequently returns
+    the same perfect value for a correct equation, an unparseable string, and a wrong answer. Their
+    headline reconstruction figure is therefore a saturation value, not a measurement.
+    <br><br>
+    Second, one of their datasets contains nonzero air resistance in one hundred percent of its rows
+    while being labelled with a ground-truth equation that assumes none. Scored against its own stated
+    ground truth it returns R-squared of -8.52.
+    <br><br>
+    Third, their four best-performing prompt variants each contain the ground-truth equation inside
+    the prompt.
+  </div>
+
+  <p>The work was also written up as a formal research proposal for Shahid Beheshti University under
+  its accelerated research scheme, in Persian with technical terms kept in Latin script, covering
+  problem statement, method, a twelve-month plan and a full budget.</p>
+
+  <ul class="stack">
+    <li>Python</li><li>PyTorch</li><li>Buckingham-Pi</li><li>Effective field theory</li><li>Orthogonal matching pursuit</li><li>PMLB</li>
+  </ul>
+</div>
+
+<div class="grouphead">
+  <h3>Platform and delivery</h3>
+  <p>Smaller pieces, kept here because the constraints were the interesting part.</p>
+</div>
+
+<div class="proj">
+  <h3>Self-hosted agentic chat platform</h3>
+  <p class="tagline">A full source install on a machine where containers were impossible</p>
+
+  <p>Standing up an open-source agentic chat platform against a hosted model provider, on a machine
+  where the documented install path was unavailable. Virtualization was disabled in firmware so the
+  Linux subsystem would not start, and the account had no administrative rights, which rules out
+  containers entirely. Everything documented as a container had to become a source install.</p>
+
+  <p>The database runs from an extracted archive rather than as a registered service, since
+  registering a service needs the administrative rights that were not available. Three non-obvious
+  problems were worth writing down: a clean dependency install leaves an optional peer dependency
+  missing, which breaks the front-end build in a place that does not name it; the platform spawns its
+  tool servers without a shell, so a bare package-runner command cannot start on Windows and every
+  server has to be pinned to an absolute path; and binding to "localhost" made the runtime listen on
+  the IPv6 loopback only, refusing IPv4 connections from everything else on the box.</p>
+
+  <p>It ships with a documentation table listing what was verified on install and what was not, which
+  is my standard for anything I hand over.</p>
+
+  <ul class="stack">
+    <li>Node.js</li><li>MongoDB</li><li>Windows</li><li>Source install</li><li>OpenRouter</li>
+  </ul>
+</div>
+
+<div class="proj">
+  <h3>Bilingual product catalogue</h3>
+  <p class="tagline">English and Persian, HTML and print, correct in both directions</p>
+
+  <p>A product catalogue produced in parallel English and Persian editions, as web pages and as
+  print-ready PDFs. The Persian edition is properly right-to-left rather than a left-to-right layout
+  with the text swapped, which is the difference between a translated document and a document that
+  reads naturally to the person receiving it.</p>
+
+  <ul class="stack">
+    <li>HTML / CSS</li><li>PDF</li><li>RTL typesetting</li><li>Bilingual</li>
+  </ul>
+</div>
+
+<section>
+  <h2>The through line</h2>
+
+  <p>Reading these back, the same pattern runs through all of them, and it is not a technology.</p>
+
+  <p>Every project has a moment where the tool said something confident and wrong, and the work was
+  building the instrument that could tell. The honeypot that proves what a scanner invents. The clean
+  code samples that prove what a simulator hallucinates. The six independent runs that prove an
+  assessment tool's three modes were one mode wearing three labels. The paired benchmark that refuses
+  to let recall be reported without precision. In every case the instrument came before the
+  improvement, because you cannot fix a false-positive rate you have never measured.</p>
+
+  <p>That is the same instinct the SOC work runs on. An alert queue nobody has measured the precision
+  of is a scanner nobody has pointed at a honeypot. A detection nobody has emulated against is a
+  claim, not a control. The purple-team program I am building is that idea applied to an entire
+  security function: stop asking whether the rule is enabled, start asking whether the attack was
+  seen, and write down the answer either way.</p>
+</section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Built as plain HTML and CSS. No analytics, no trackers, and no external requests of any kind.
+    &middot; <a href="index.html">Resume</a> &middot; <a href="cv.html">Full CV</a> &middot;
+    <a href="https://github.com/IAMA77">GitHub</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
