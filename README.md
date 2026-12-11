@@ -1,8 +1,7 @@
 # iama77.github.io
 
-Personal site for Amirhossein Armanfar: a one-page resume, a full CV, and detailed
-write-ups of the security engineering, detection, purple team, forensics and applied
-machine learning work behind them.
+Personal site for Amirhossein Armanfar: a resume, a full CV, and project write-ups covering NVIDIA H200 infrastructure,
+offline AI, detection engineering, digital forensics and applied machine learning.
 
 Live at <https://iama77.github.io>
 
@@ -10,7 +9,7 @@ Live at <https://iama77.github.io>
 
 | File | What it is |
 |---|---|
-| `index.html` | One-page resume. Print it to get a PDF. |
+| `index.html` | Resume and selected work. Print it to get a PDF. |
 | `cv.html` | Full curriculum vitae, long form. |
 | `projects.html` | Project write-ups with measured results and stated limits. |
 | `style.css` | Shared stylesheet. Light and dark, and a print stylesheet. |

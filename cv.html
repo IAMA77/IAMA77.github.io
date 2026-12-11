@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Curriculum Vitae - Amirhossein Armanfar</title>
-<meta name="description" content="Full curriculum vitae: security operations, detection engineering, purple team, CERT coordination, incident response, and security engineering research.">
+<meta name="description" content="Full CV covering SOC leadership, NVIDIA H200 infrastructure, offline AI, digital forensics, detection engineering and applied research.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -222,6 +222,31 @@
   cases the mistakes I had to retract. I have grouped them by what they are for rather than by
   technology.</p>
 
+  <h4>H200 infrastructure and offline AI</h4>
+  <ul>
+    <li><a href="projects.html#h200"><b>H200 Server Kit and GPU diagnostics.</b></a> Windows
+    provisioning for NVIDIA drivers, CUDA, cuDNN, Python and PyTorch, with driver-mode diagnosis,
+    a downloadable payload manifest and verification before offline installation.</li>
+    <li><a href="projects.html#model-serving"><b>H200 Model Serving and OpenCode Offline.</b></a>
+    Model inspection and local inference for GGUF, vLLM-compatible safetensors and supported
+    VQ-GGUF checkpoints, plus a portable OpenCode and Ollama setup for Windows.</li>
+    <li><a href="projects.html#modelfetch"><b>ModelFetch.</b></a> Resumable Hugging Face downloads
+    with per-file integrity verification and a local test server for repeatable checks.</li>
+  </ul>
+
+  <h4>Forensic tooling and data automation</h4>
+  <ul>
+    <li><a href="projects.html#atforen"><b>ATForen and VMDK Explorer.</b></a> Offline forensic
+    triage and source-linked reporting, plus read-only VMDK browsing, export and Windows mounts
+    for Linux ext filesystems.</li>
+    <li><a href="projects.html#orca-tools"><b>ORCA, Cypher2Graph and SIEM2Raw.</b></a> Offline
+    firewall and network-log analysis, a topology viewer and exporter, and conversion of SIEM
+    exports back to parser-compatible firewall logs.</li>
+    <li><a href="projects.html#soc-automation"><b>SOC automation.</b></a> QRadar-to-Splunk
+    conversion, Fortinet syslog provisioning, Splunk detections, CSV extraction and a Python/React
+    permission-management platform for users, resources and authorizations.</li>
+  </ul>
+
   <h4>Detection engineering and SIEM</h4>
   <ul>
     <li><b>MITRE ATT&amp;CK coverage app for Splunk ES.</b> A self-contained Splunk app that
@@ -316,7 +341,7 @@
     <li><b>Symbolic regression without a language model.</b> Replaces the LLM-scoring component of a
     published Nature Scientific Reports method with dimensional analysis, an effective-field-theory
     operator basis and a compact distilled scorer. Recovers all three of the paper's benchmark
-    equations exactly, and documents three defects in the paper's own released artefacts.</li>
+    equations exactly, documents three defects in the published artefacts, and provides a unit-aware discovery CLI and synthetic benchmark suite.</li>
   </ul>
 
   <h4>Platform and infrastructure</h4>

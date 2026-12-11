@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amirhossein Armanfar</title>
-<meta name="description" content="Cybersecurity engineer and software developer. SOC team lead, detection engineering, purple team, and security tooling.">
+<meta name="description" content="Amirhossein Armanfar, SOC team lead and software engineer. Detection engineering, offline NVIDIA H200 infrastructure, AI and digital forensics.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -37,17 +37,13 @@
 
 <section>
   <h2>Summary</h2>
-  <p class="lead">I run a SOC team and I write the tools it uses. Most of my week splits between
-  working out what the alerts actually mean and building the thing that would have caught it
-  earlier. I came into security through exploit development, moved through L1 and L2 triage into
-  L3 investigation, and now lead the team while standing up our purple-team capability: emulate
-  the attack, measure whether we saw it, fix what we did not.</p>
-
-  <p class="lead">My background is physics rather than computer science. A master's in elementary
-  particles and quantum field theory left me with one habit that has mattered more than anything
-  else on this page: <b>a number is worthless until you say what you measured it on</b>. That is
-  why my detection work ships with its coverage gaps written down, and why every scanner I build
-  gets pointed at a target with no vulnerabilities in it, to find out what it invents.</p>
+  <p class="lead">I lead a security operations team, investigate escalated incidents and build
+  tools for detection engineering and forensic analysis. My recent work includes provisioning an
+  offline NVIDIA H200 environment, serving local models, and automating work that starts with
+  firewall logs or acquired evidence.</p>
+  <p>My M.Sc. in physics informs my research in dimensional analysis and symbolic regression.
+  Across AI and security projects, I use benchmarks to measure what a system can do and state
+  which claims still require deployment or hardware validation.</p>
 </section>
 
 <section>
@@ -79,7 +75,12 @@
       Test suites that fail when the documentation goes stale.</dd>
     </div>
     <div class="skillrow">
-      <dt>Low level and offensive</dt>
+      <dt>Offline AI infrastructure</dt>
+      <dd>NVIDIA H200, CUDA, cuDNN, PyTorch, Windows and WSL2, vLLM, Ollama and OpenCode.
+      Reproducible provisioning, model selection, integrity checks and local inference.</dd>
+    </div>
+    <div class="skillrow">
+      <dt>Binary analysis</dt>
       <dd>x86-64 assembly, memory-corruption classes, PE and ELF internals, static and dynamic binary
       analysis, exploit development in lab conditions, and writing an instruction-level simulator
       when an emulator will not do the job.</dd>
@@ -181,43 +182,21 @@
 
 <section>
   <h2>Selected work</h2>
-  <p>Longer write-ups, including the parts that did not work, are on the
-  <a href="projects.html">project page</a>.</p>
   <ul>
-    <li><b>MITRE ATT&amp;CK coverage app for Splunk ES.</b> Inventories every correlation search over
-    REST, parses its ATT&amp;CK annotations, and diffs them against the official technique list, so
-    the techniques nobody covers become visible instead of merely absent. Shipped with 14
-    gap-filling correlation rules and a tag-hygiene fix list for rules carrying technique IDs that
-    do not exist.</li>
-
-    <li><b>Purple-team detection-validation loop.</b> A web application scanner that records every
-    payload it fires, then reads the WAF's own telemetry back and grades what the WAF actually
-    caught. Blocked, detected, logged only, or never seen, per attack class, as a letter grade with
-    the evidence attached.</li>
-
-    <li><b>Scanner precision work.</b> Built a paired benchmark where every vulnerability class has a
-    real vulnerable endpoint and a safe twin that echoes payloads harmlessly, so recall and precision
-    are measured in one pass. Ten of ten on both. Against a deliberately reflective honeypot, zero
-    injection false positives.</li>
-
-    <li><b>Firewall log analysis pipeline.</b> Any firewall log in, threat analysis out. Fifteen log
-    formats detected by content, twelve vendors' policy stores normalized into one model, and a
-    389 MB estate that used to hang for fourteen hours now finishing in minutes.</li>
-
-    <li><b>Assembly-level vulnerability finder.</b> A neural oracle plus a hand-written x86-64
-    simulator that witnesses each weakness with real numbers, and an evolutionary search that mutates
-    the input rather than the program until it pins the exact byte that breaks it. Found a real
-    published CVE in a stripped commercial binary after seven fixes, none of which mention that
-    binary.</li>
-
-    <li><b>Symbolic regression without a language model.</b> Replaced the LLM scoring term in a
-    published Scientific Reports method with dimensional analysis and an operator basis. Recovered
-    all three benchmark equations exactly, and found three defects in the paper's own released
-    artefacts.</li>
-
-    <li><b>Containment MTTR measurement.</b> Measures the real gap between an alert firing and the
-    block landing on the perimeter router. The interesting part was catching two ways of getting the
-    number wrong, either of which roughly doubles it.</li>
+    <li><a href="projects.html#h200"><b>H200 and offline AI.</b></a> Built a server kit for NVIDIA
+    drivers, CUDA, cuDNN and PyTorch, GPU diagnostics, a local model-serving tool, offline OpenCode
+    setup and a resumable model downloader.</li>
+    <li><a href="projects.html#atforen"><b>ATForen and VMDK Explorer.</b></a> Offline triage of
+    Windows and Linux evidence, source-linked findings, and read-only access to Linux filesystems
+    in VMware disk images.</li>
+    <li><a href="projects.html#orca-tools"><b>ORCA and SIEM automation.</b></a> Firewall and network-log
+    analysis, QRadar and SIEM conversion, Fortinet syslog provisioning, topology visualization and
+    reusable CSV extraction.</li>
+    <li><a href="projects.html#detection"><b>Detection engineering.</b></a> MITRE ATT&amp;CK
+    coverage, Splunk denial-of-service dashboards, containment-time measurement and WAF validation.</li>
+    <li><a href="projects.html#symbolic-regression"><b>Physics-informed symbolic regression.</b></a>
+    Recovered three benchmark equations using dimensional analysis and an operator basis, then
+    added a unit-aware discovery CLI and synthetic benchmarks.</li>
   </ul>
 </section>
 

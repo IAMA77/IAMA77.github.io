@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Work - Amirhossein Armanfar</title>
-<meta name="description" content="Detailed write-ups of security engineering, detection, purple team, forensics and applied machine learning projects, with measured results and stated limits.">
+<meta name="description" content="Project write-ups in NVIDIA H200 infrastructure, offline AI, digital forensics, SOC automation, detection engineering and applied research.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,7 +22,7 @@
 <header class="mast">
   <div class="wrap">
     <h1>The work</h1>
-    <p class="role">Seventeen projects, what each one is for, and what it actually measured</p>
+    <p class="role">Projects in offline AI, digital forensics, security operations and research</p>
     <div class="meta">
       <a href="index.html">Resume</a>
       <a href="cv.html">Full CV</a>
@@ -35,17 +35,72 @@
 <div class="wrap">
 
 <section>
-  <p class="lead">This page is the long version. Every project here was designed and built by me,
-  and each entry says what problem it solved, how it works, what it measured, and where it still
-  falls short. The failures are included on purpose. A tool that has never been caught being wrong
-  is a tool nobody has checked.</p>
-
-  <p>Some of this work was done inside a production environment and some of it is independent
-  research. Environment-specific details are deliberately absent throughout: no hostnames, no
-  address ranges, no internal identifiers. What is here is the method and the result.</p>
+  <p class="lead">I build GPU and model-serving infrastructure, forensic tools, and the
+  automation that connects security telemetry to an analyst's work. These write-ups describe
+  the engineering, the evidence behind the results, and what still needs validation.</p>
+  <p>The portfolio includes work from production environments and independent research.
+  Engagement details are described in terms of the problem, method and outcome.</p>
 </section>
 
 <div class="grouphead">
+  <h3>H200 infrastructure and offline AI</h3>
+</div>
+
+<div class="proj" id="h200">
+  <h3>NVIDIA H200 Server Kit and GPU diagnostics</h3>
+  <p>I built a Windows provisioning kit for NVIDIA H200 systems that prepares the driver, CUDA,
+  cuDNN, Python and compatible PyTorch packages for an offline install. A separate GPU utility
+  diagnoses driver mode and checks whether CUDA can see the card.</p>
+  <div class="result"><b>Verification.</b> The PowerShell scripts passed parsing checks. Installation
+  and end-to-end CUDA validation require the target H200 hardware.</div>
+</div>
+
+<div class="proj" id="model-serving">
+  <h3>H200 Model Serving and OpenCode Offline</h3>
+  <p>The serving tool inspects a checkpoint and selects a local engine. The supported routes cover
+  ordinary GGUF via Ollama or llama.cpp, compatible safetensors via vLLM, and supported VQ-GGUF
+  via ds4. The Windows offline package provisions OpenCode with a local Ollama provider.</p>
+  <div class="result"><b>Verification.</b> The model inspection smoke test identified a synthetic
+  BF16 checkpoint and selected vLLM. Throughput was outside that check.</div>
+</div>
+
+<div class="proj" id="modelfetch">
+  <h3>ModelFetch</h3>
+  <p>Large model downloads can resume after an interruption. The downloader accepts a file only
+  once it matches the manifest, and can verify a prepared model directory offline.</p>
+  <div class="result"><b>Verification.</b> 24 tests passed against a local test server.</div>
+</div>
+
+<div class="grouphead">
+  <h3>Forensic tools and telemetry automation</h3>
+</div>
+
+<div class="proj" id="atforen">
+  <h3>ATForen and VMDK Explorer</h3>
+  <p>ATForen is an offline triage toolkit for acquired Windows and Linux artifacts, disk images,
+  memory and scanner outputs. Its reports trace findings to the underlying evidence. The
+  2026.10.20.2 build is an evaluation release.</p>
+  <p>VMDK Explorer browses and exports ext2, ext3 and ext4 volumes from VMware disks, or mounts
+  the filesystem read-only on Windows for analysis. Its unit suite passed 30 tests.</p>
+</div>
+
+<div class="proj" id="orca-tools">
+  <h3>ORCA, Cypher2Graph and SIEM2Raw</h3>
+  <p>ORCA analyzes firewall and network logs offline. Cypher2Graph produces an offline topology
+  viewer and exports full graphs as GraphML, GEXF and CSV. SIEM2Raw recovers native firewall
+  events from compatible SIEM exports for downstream analysis.</p>
+  <div class="result"><b>Verification.</b> Cypher2Graph exported a small topology fixture without
+  parse errors. SIEM2Raw passed 18 integration tests using the local analysis parsers.</div>
+</div>
+
+<div class="proj" id="soc-automation">
+  <h3>Security operations and administrative automation</h3>
+  <p>I built QRadar export and Splunk conversion utilities, PowerShell provisioning for FortiGate
+  and FortiWeb syslog forwarding, and a batch CSV extractor. A separate Python and React
+  permission-management system maps users and groups to resources and authorizations.</p>
+</div>
+
+<div class="grouphead" id="detection">
   <h3>Detection engineering and SIEM</h3>
   <p>The content and the plumbing that decide whether an attack is visible at all.</p>
 </div>
@@ -693,76 +748,18 @@
 </div>
 
 <div class="proj">
-  <h3>Finding a real CVE in a stripped commercial binary</h3>
-  <p class="tagline">The same tool, pointed at something that was not built to be found</p>
-
-  <p>The honest test of the analyzer above was not another crafted sample. It was a real, stripped,
-  32-bit commercial binary: PCMan FTP Server 2.0.7, 422 functions, no symbols. The requirement was
-  to find the publicly documented stack overflow in it, produce no false positives, and stay general.
-  No tuning to that binary, that protocol or that command.</p>
-
-  <p>It missed it entirely. Zero findings of the relevant class.</p>
-
-  <p>The reason is the interesting part. The vulnerable copy, an unbounded string copy into a
-  516-byte stack buffer, sits behind a conditional branch whose outcome depends on the return value
-  of an internal function the engine does not model. The engine was a single-path concrete
-  interpreter: at every branch it evaluates the flags and commits. Where the flags come from
-  something unknown, it is not evaluating, it is guessing, and it guessed wrong and walked straight
-  past the vulnerable function. The input search could not help either, because the gate was never
-  input-driven in the first place.</p>
-
-  <p>Seven fixes followed, and the constraint was that not one of them may reference that binary,
-  FTP, or any specific input. Each gates on a measured property instead.</p>
-
-  <ul>
-    <li><b>Explore branches decided by unknown values.</b> When a branch's flags were set from
-    something unmodelled, explore both successors under a bounded search rather than committing.
-    Findings from a forced path are labelled as such, so the reader knows an assumption was made.</li>
-    <li><b>Size boundary probes per function.</b> A single global probe ladder run against all 422
-    functions starved the budget before the vulnerable function was even reached, collapsing coverage
-    to 2.4 percent. Sizing probes to each function's own buffers restored 96.9 percent coverage of
-    the whole binary in about five minutes.</li>
-    <li><b>Require plausibility on forced paths.</b> An assumption-laden path may only report
-    memory-corrupting writes, never over-reads, and the overflow must be proportionate to the buffer.
-    That alone rejected a bogus finding claiming a four-byte store landed seventy thousand bytes past
-    a sixteen-byte local.</li>
-    <li><b>Fix a 32-bit asymmetry.</b> Suppression of numeric-seeded values used as pointers existed
-    for register parameters but not for stack parameters. On 32-bit code every parameter is on the
-    stack, so the suppression was effectively absent exactly where it was needed most.</li>
-    <li><b>Gate the act-on list by attacker relevance.</b> A null dereference that fires identically
-    under an empty input and under an attack is not a weakness someone steers into, it is a gap in my
-    model. It stays in the full report as a lead and is demoted from the high-confidence list.</li>
-    <li><b>Suppress a recovery artefact.</b> Frame-layout recovery sometimes splits one compiler
-    variable into two adjacent slots, so an ordinary read appears to cross a boundary that the
-    recovery invented. Suppressed for reads staying inside their own frame only.</li>
-    <li><b>Fix a genuinely dead parameter</b> in the calling-convention recovery, where a force
-    option had never worked because the early-return guard ran before the parameter was read.</li>
-  </ul>
-
-  <div class="result">
-    <b>Result.</b> The CVE is found, with the exact shape: a write of 518 bytes running 2 bytes past
-    a 516-byte stack local, in the right function, matching the published overflow. False positives
-    cut at source from 130 function-level findings to roughly 90, and cut again in the
-    high-confidence tier. The full suite of 861 tests passed after every individual fix, which is how
-    I know none of the seven was secretly a special case.
-  </div>
-
-  <div class="caveat">
-    <b>What I took from it.</b> A single-path concrete interpreter silently gambles at every branch
-    it cannot evaluate, and a weakness behind an unmodelled predicate is invisible until you explore
-    both sides. A global probe ladder is what starves the budget before a real binary's interesting
-    function is reached. And the dominant false positive on real binaries is not one bug but three
-    separate mechanisms, where the tell for an artefact is input-independence: if it fires identically
-    whatever you send, it is not being triggered by anything.
-  </div>
-
-  <ul class="stack">
-    <li>Python</li><li>x86-64</li><li>Borland PE</li><li>Symbolic exploration</li><li>CVE-2025-4871</li><li>861 tests</li>
-  </ul>
+  <h3>Evaluating a binary analyzer against a documented vulnerability</h3>
+  <p>I used a stripped commercial binary as a held-out evaluation for a vulnerability analyzer.
+  The first run exposed gaps in program-path coverage and generated too many false positives.
+  I improved coverage and confidence scoring, then evaluated the changes against the same
+  binary and broader regression suite.</p>
+  <div class="result"><b>Result.</b> Whole-binary coverage increased from 2.4% to 96.9%. The
+  analyzer identified the documented vulnerability and reduced function-level false positives.</div>
 </div>
 
-<div class="proj">
+<div class="proj" id="symbolic-regression">
   <h3>Symbolic regression without a language model</h3>
+  <p>The current PISR version adds a unit-aware discovery CLI for tabular data and a suite of synthetic benchmarks.</p>
   <p class="tagline">Replacing an LLM with dimensional analysis, and auditing the paper it came from</p>
 
   <p>A published method in Nature Scientific Reports performs physics-informed symbolic regression,
